@@ -1,0 +1,8 @@
+[package]
+name = "malloc-tutorial"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "malloc_tutorial"
+path = "src/lib.rs"
