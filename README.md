@@ -1,7 +1,36 @@
 # Malloc Tutorial
 
-A step-by-step learning project for understanding memory allocator behavior —
-first implemented in Python, then rewritten in Rust.
+A step-by-step learning project for understanding memory allocator internals —
+implemented first in Python, then rewritten in Rust.
+
+Each step introduces one concept, asks you to implement a small piece yourself
+(marked `TODO(human)` in the code), and verifies the invariants with `pytest`.
+
+## What you'll build
+
+By the end of the Python track you have a working free-list allocator with
+splitting, bidirectional coalescing, three search strategies, and a heap
+visualizer that shows fragmentation in real time:
+
+```
+-- 6 blocks allocated
+   HHAFHHAFHHAFHHAFHHAFHHAF________
+   allocated=48B  free=0B  largest_free=0B
+   utilization=25%  external_frag=0.00
+
+-- freed blocks 1, 3, 5 (alternating — worst-case fragmentation)
+   HHAFHH.FHHAFHH.FHHAFHH.F________
+   allocated=24B  free=24B  largest_free=8B
+   utilization=12%  external_frag=0.67
+
+-- freed block 4 (adjacent to 5 — forward coalesce triggers)
+   HHAFHH.FHHAFHH.........FHHAAF___
+   allocated=32B  free=80B  largest_free=72B
+   utilization=14%  external_frag=0.10
+```
+
+Each character is one 8-byte word: `H` = header, `A` = allocated payload,
+`.` = free payload, `F` = footer (boundary tag), `_` = unallocated.
 
 ## Learning Path
 
@@ -14,7 +43,7 @@ first implemented in Python, then rewritten in Rust.
 | 4 | `free()` and the free list |
 | 5 | Allocation strategies (first / next / best-fit) |
 | 6 | Splitting |
-| 7 | Coalescing |
+| 7 | Coalescing (forward + bidirectional with boundary tags) |
 | 8 | Fragmentation experiments |
 | 9 | Visualization |
 | 10+ | Rewrite each step in Rust |
@@ -22,13 +51,13 @@ first implemented in Python, then rewritten in Rust.
 ## Setup
 
 ```bash
-# Install Python dev dependency (run once)
+# Install dev dependency (run once)
 uv add --dev pytest
 
 # Run all tests
 pytest -q
 
-# Run Step 1 demo
+# Run the heap visualizer demo
 python -m python_track.demo
 ```
 
@@ -43,8 +72,6 @@ docs/           Curriculum notes
 
 ## How to Use
 
-Each step is introduced with an explanation, then you implement a small piece
-yourself (marked `TODO(human)` in the code), and run `pytest -q` to verify the
-invariants hold before moving on.
-
-See `docs/CURRICULUM.md` for the full list of steps, invariants, and goals.
+Work through `docs/CURRICULUM.md` step by step. Each step explains the concept,
+then directs you to a `TODO(human)` in the source. Implement it, run `pytest -q`,
+and move on when all tests pass.
